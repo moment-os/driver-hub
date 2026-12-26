@@ -37,7 +37,7 @@
   const text=(key,n,label,extra='')=>btn(key,icon(n)+label,'text-button '+extra);
   const newButton=()=>action('create',plus+'Создать заявку');
   const photo=d=>`<span class="face"><img src="приложение/faces/${d.id}.webp" alt="" data-id="${d.id}"></span>`;
-  const name=d=>`<span class="name">${d.name}${d.verified?`<span role="img" aria-label="Анкета проверена в демо">${icon('badge-check')}</span>`:''}</span>`;
+  const name=d=>`<span class="name">${d.name}${d.verified?`<span role="img" aria-label="Анкета проверена">${icon('badge-check')}</span>`:''}</span>`;
   const info=rows=>`<dl class="data">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
   const fmt=(iso,options)=>new Date(iso).toLocaleDateString('ru-RU',{timeZone:'UTC',...options});
   const when=iso=>(iso===search.today()?'Сегодня, ':iso===search.addDays(search.today(),1)?'Завтра, ':'')+fmt(iso,{day:'numeric',month:'short'});
@@ -96,7 +96,7 @@
     const candidates=[...j.responses].sort((a,b)=>rank(a)-rank(b));
     return `<div class="preview-title"><b>Заявка № ${j.id}</b>${status(j)}</div>${summary(j.query)}
       ${j.status==='filled'?`<p class="dialog-note">${confirmed(j)?'Водитель подтвердил условия. Согласуйте детали работы.':'Приём откликов закрыт. Ждём подтверждения водителя.'}</p>`:''}
-      ${candidates.length?`<div class="section-head"><h2>Отклики</h2><b>${candidates.length}</b></div>${candidates.map(r=>responseCard(j,r)).join('')}`:open?'<p class="dialog-note">Откликов пока нет. Заявка видна в демо водителя.</p>':''}
+      ${candidates.length?`<div class="section-head"><h2>Отклики</h2><b>${candidates.length}</b></div>${candidates.map(r=>responseCard(j,r)).join('')}`:open?'<p class="dialog-note">Откликов пока нет.</p>':''}
       ${details(j.query)}
       ${draft?action('edit:'+j.id,'Продолжить заполнение'):open?action('public:'+j.id,'Как видит водитель','soft'):''}
       <div class="tools">${text('copy:'+j.id,'clipboard-list','Создать похожую')}${open||draft?text('archive:'+j.id,'circle-x',draft?'В архив':'Снять с публикации','remove'):''}</div>`;
@@ -125,11 +125,11 @@
   }
   function companyPage(){
     return `<h1>Компания</h1><section class="panel"><h2>${company}</h2>${info([['Город','Минск'],['Сфера','Грузоперевозки'],['Представитель','Логист'],['Активные заявки',store.jobs.filter(j=>j.status==='open').length]])}${action('tab:0','Мои заявки','soft')}</section>
-      <section class="panel"><h2>Учебная сессия</h2><p class="sub">${stored?'Заявки сохраняются при обновлении этой вкладки. На других устройствах они не появятся.':'Хранилище недоступно. После обновления изменения исчезнут.'}</p>${action('reset','Начать заново','soft')}</section>`;
+      <section class="panel"><h2>Данные</h2>${stored?'<p class="sub">Изменения хранятся только в этой вкладке.</p>':''}${action('reset','Сбросить изменения','soft')}</section>`;
   }
   function profile(){
     const roles=[['Работодатель',company,icon('building-2')],['Водитель',store.driver.name,photo(store.driver)]];
-    return `<h1>Профиль</h1><div class="panel"><h2>Роль в демо</h2>${roles.map(([role,caption,img],i)=>btn('role:'+i,`${img}<b>${role}<small>${caption}</small></b>${icon(i===Number(driving)?'circle-check':'chevron-right')}`,'choice',`aria-pressed="${i===Number(driving)}"`)).join('')}</div>`;
+    return `<h1>Профиль</h1><div class="panel"><h2>Выбор роли</h2>${roles.map(([role,caption,img],i)=>btn('role:'+i,`${img}<b>${role}<small>${caption}</small></b>${icon(i===Number(driving)?'circle-check':'chevron-right')}`,'choice',`aria-pressed="${i===Number(driving)}"`)).join('')}</div>`;
   }
   // Both roles read the same jobs. Only the current driver's own replies are shown here.
   const own=j=>j.responses.find(r=>r.driverId===store.driver.id);
@@ -194,8 +194,8 @@
   function myProfile(){
     const d=store.driver;
     return `<h1>Моя анкета</h1><section class="panel"><div class="portrait"><div>${name(d)}<small>${d.city}, стаж ${years(d.years)}</small></div>${photo(d)}</div>
-      ${info([['Город',d.city],['Категории',d.categories.join(', ')],['Стаж',years(d.years)],['Транспорт',d.vehicles.join(', ')],['Направления',d.routes.join(', ')],['Анкета',d.verified?'Проверена в демо':'На проверке']])}
-      ${action('city','Изменить город','soft')}${action('schedule','Моё расписание')}</section><p class="sub">Это учебная анкета. Не вводи настоящие данные.</p>`;
+      ${info([['Город',d.city],['Категории',d.categories.join(', ')],['Стаж',years(d.years)],['Транспорт',d.vehicles.join(', ')],['Направления',d.routes.join(', ')],['Анкета',d.verified?'Проверена':'На проверке']])}
+      ${action('city','Изменить город','soft')}${action('schedule','Моё расписание')}</section>`;
   }
   function showOffer(j){
     liveId=j.id;
@@ -218,7 +218,7 @@
   }
   function applyForm(j){
     const q=j.query,otherCity=q.from!==store.driver.city;
-    panel('Отклик на заявку № '+j.id,`${summary(q)}<p class="sub">${company} увидит твою учебную анкету и сообщение.</p>
+    panel('Отклик на заявку № '+j.id,`${summary(q)}<p class="sub">К отклику добавится твоя анкета.</p>
       <div class="editor"><h3><label for="reply">Сообщение работодателю</label></h3><textarea id="reply" maxlength="240" placeholder="Необязательно. Не указывай личные данные."></textarea>
       ${otherCity?btn('travel',`<span>Смогу приехать: ${q.from}</span><span class="toggle"></span>`,'check-row travel','role="switch" aria-checked="false"'):''}</div>
       ${action('send:'+j.id,'Отправить отклик')}`,`offer:${j.id}`);
@@ -239,7 +239,7 @@
       case 'travel':{const b=$('.travel');b.setAttribute('aria-checked',String(b.getAttribute('aria-checked')!=='true'));break}
       case 'send':
         if(j.query.from!==store.driver.city&&$('.travel')?.getAttribute('aria-checked')!=='true')throw Error('Подтверди, что сможешь приехать в город работы.');
-        store.apply(id,$('#reply').value.trim());close();tab=1;historyGroup=0;render(true);notify('Отклик отправлен работодателю в демо');break;
+        store.apply(id,$('#reply').value.trim());close();tab=1;historyGroup=0;render(true);notify('Отклик добавлен');break;
       case 'withdraw':panel('Отозвать отклик?',`${summary(j.query)}<p class="sub">Пока объявление открыто, ты сможешь откликнуться снова.</p>${action('remove-reply:'+id,'Отозвать отклик','danger')}${action('offer:'+id,'Вернуться','soft')}`);break;
       case 'remove-reply':store.withdraw(id);close();render(true);notify('Отклик отозван');break;
       case 'answer':{
@@ -268,12 +268,13 @@
     const total=driving?mine().filter(j=>own(j).status==='selected'&&j.status==='filled').length:pending().length;
     document.title=driving?'Driver Hub — кабинет водителя':'Driver Hub — кабинет работодателя';
     document.body.classList.toggle('driving',driving);
-    $('.head-actions').innerHTML=`<span><b>${driving?store.driver.name:'Работодатель'}</b>${driving?'Водитель, демо':'Демо'}</span>${btn('tab:1',icon('bell'),`round ${total?'dot':''}`,`aria-label="${driving?'Ждут подтверждения':'Новых откликов'}: ${total}"`)}`;
+    $('.head-actions').innerHTML=`<span><b>${driving?store.driver.name:'Работодатель'}</b>${driving?'Водитель':''}</span>${btn('tab:1',icon('bell'),`round ${total?'dot':''}`,`aria-label="${driving?'Ждут подтверждения':'Новых откликов'}: ${total}"`)}`;
     $('nav').innerHTML=(driving?driverTabs:tabs).map(([n,t],i)=>btn('tab:'+i,`<span class="nav-icon">${icon(n)}${i===1&&total?`<em>${total}</em>`:''}</span>${t}`,'',i===tab?'aria-current="page"':'')).join('');
     $('#primary').innerHTML=!tab&&!driving?newButton():'';
     page.className=!tab?'search':'standalone';
     if(first){page.classList.add('entrance');first=false}
-    page.innerHTML=(driving?[feed,myReplies,myProfile,profile]:[dashboard,inbox,companyPage,profile])[tab]()+`<p class="notice">${stored?'Демо с вымышленными данными':'Демо без сохранения при обновлении'}</p>`;
+    page.innerHTML=(driving?[feed,myReplies,myProfile,profile]:[dashboard,inbox,companyPage,profile])[tab]()+
+      (stored?'':'<p class="notice">Не удалось сохранить изменения. После обновления они исчезнут.</p>');
     if(top){main.scrollTop=0;main.focus({preventScroll:true})}
   }
   function focus(key){
@@ -312,7 +313,7 @@
     const back=tab===0?'job:'+j.id:'';
     panel('Отклик на заявку № '+j.id,`<div class="portrait"><div>${name(d)}<small>${d.city}, стаж ${years(d.years)}</small></div>${photo(d)}</div>
       ${r.message?`<p class="dialog-note">${esc(r.message)}</p>`:''}${summary(j.query)}
-      ${info([['Категории',d.categories.join(', ')],['Транспорт',d.vehicles.join(', ')],['Направления',d.routes.join(', ')],['Анкета',d.verified?'Проверена в демо':'На проверке']])}
+      ${info([['Категории',d.categories.join(', ')],['Транспорт',d.vehicles.join(', ')],['Направления',d.routes.join(', ')],['Анкета',d.verified?'Проверена':'На проверке']])}
       ${active(j,r)?action(`confirm:${j.id}:${id}:selected`,'Выбрать водителя')+action(`confirm:${j.id}:${id}:declined`,'Отклонить отклик','danger'):`<p class="dialog-note">${employerLabel(j,r)}</p>`}
       ${tab===1?action(`link:${j.id}`,'Открыть заявку','soft'):''}`,back);
   }
@@ -431,11 +432,11 @@
         const q=readForm();
         const valid=t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
         if(q.to&&(!valid(q.start)||(!valid(q.end)&&q.end!=='24:00')||q.start>=q.end))throw Error('Проверь время. Например, с 08:00 до 16:00 в один день.');
-        panel('Проверь объявление',`${vacancy({query:q})}${action('publish','Опубликовать в демо')}${action('editor','Изменить','soft')}`,'editor');break;
+        panel('Проверь объявление',`${vacancy({query:q})}${action('publish','Опубликовать')}${action('editor','Изменить','soft')}`,'editor');break;
       }
-      case 'publish':finish(store.publish(readForm(),editId),'Заявка опубликована в демо');break;
-      case 'reset':panel('Начать заново?',`<p>Все изменения в этом окне исчезнут. Вернутся четыре примера заявок.</p>${action('reset-now','Начать заново')}${action('close','Отмена','soft')}`);break;
-      case 'reset-now':store=window.createJobs();close();tab=group=replyGroup=weekOffset=workWeek=0;workDate=store.tomorrow;selected='1';calendar=false;dayFilter='';render(true);notify('Примеры восстановлены');break;
+      case 'publish':finish(store.publish(readForm(),editId),'Заявка опубликована');break;
+      case 'reset':panel('Сбросить изменения?',`<p>Новые заявки и отклики будут удалены, а анкета и расписание вернутся к исходным настройкам. Отменить это действие нельзя.</p>${action('reset-now','Сбросить изменения','danger')}${action('close','Отмена','soft')}`);break;
+      case 'reset-now':store=window.createJobs();close();tab=group=replyGroup=weekOffset=workWeek=0;workDate=store.tomorrow;selected='1';calendar=false;dayFilter='';render(true);notify('Изменения сброшены');break;
     }
   }
   function sync(){
@@ -468,5 +469,5 @@
   wide.addEventListener('change',()=>render());
   if(!rolePath)window.addEventListener('hashchange',()=>{if(driving!==(location.hash==='#driver')){if(modal.open)close();dispatch(location.hash==='#driver'?'role:1':'role:0')}});
   render();
-  if(restoreFailed)notify('Не удалось загрузить сохранённые заявки. Открыты примеры.');
+  if(restoreFailed)notify('Не удалось загрузить сохранённые заявки.');
 })();
