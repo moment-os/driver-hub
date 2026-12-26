@@ -8,7 +8,7 @@ b,strong,.brand,.head-actions span b,.btn,.face,.name,nav button[aria-current=pa
 p,.sub,.muted,.notice,.editor textarea{font-weight:450}small,.equipment,.dialog-note{font-weight:500}
 main{padding-bottom:18px}header{margin-bottom:20px}.head-actions b{font-size:13px}
 button{touch-action:manipulation}.btn svg{width:21px;height:21px}
-nav{grid-template-columns:repeat(4,1fr)}.dock{position:relative;background:var(--surface)}
+nav{grid-template-columns:repeat(3,1fr)}.dock{position:relative;background:var(--surface)}
 nav>.btn:only-child{grid-column:1/-1;margin:0 auto;max-width:500px;min-height:48px;color:white;font-size:15px}
 nav>.btn:only-child:hover{background:var(--deep)}
 #primary:not(:empty){padding:10px var(--gutter) 14px;box-shadow:0 -8px 18px #f1f5fbd9}

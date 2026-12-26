@@ -13,8 +13,11 @@
   const cities=['Минск','Брест','Гродно','Гомель','Могилёв','Витебск'];
   const kinds=['Срочная замена','Разовый рейс','Постоянная работа'];
   const vehicles=['Тягач с полуприцепом','Грузовой фургон'];
-  const tabs=[['clipboard-list','Заявки'],['inbox','Отклики'],['building-2','Компания'],['user-round','Профиль']];
-  const driverTabs=[['house','Главная'],['inbox','Отклики'],['contact-round','Анкета'],['user-round','Профиль']];
+  const rolePath=/\/(driver|employer)\/(?:index\.html)?$/.exec(location.pathname);
+  const driving=rolePath?rolePath[1]==='driver':location.hash==='#driver';
+  const tabs=driving
+    ? [['house','Главная',feed],['inbox','Отклики',myReplies],['user-round','Профиль',myProfile]]
+    : [['clipboard-list','Заявки',dashboard],['inbox','Отклики',inbox],['building-2','Профиль',companyPage]];
   const states={open:'Опубликована',draft:'Черновик',filled:'Водитель выбран',archived:'В архиве'};
   const replies={new:'Новый отклик',selected:'Выбран',declined:'Отклонён',confirmed:'Подтверждено',expired:'Не подтверждено вовремя'};
   const employerLabel=(j,r)=>r.declinedBy==='driver'?'Водитель отказался':r.status==='new'&&!active(j,r)?'Заявка закрыта':replies[r.status];
@@ -25,8 +28,7 @@
   const active=(j,r)=>j.status==='open'&&r.status==='new';
   const pending=()=>responses().filter(({j,r})=>active(j,r));
   const saved={...job('1').query,comment:''};
-  const rolePath=/\/(driver|employer)\/(?:index\.html)?$/.exec(location.pathname);
-  let tab=0,group=0,replyGroup=0,selected='1',calendar=false,dayFilter='',weekOffset=0,driving=rolePath?rolePath[1]==='driver':location.hash==='#driver';
+  let tab=0,group=0,replyGroup=0,selected='1',calendar=false,dayFilter='',weekOffset=0;
   let edit,editId,original,origin='',timer,first=true,liveId;
   const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const icon=n=>`<i aria-hidden="true" style="--svg:url('${new URL('icons/'+n+'.svg',document.baseURI).href}')"></i>`;
@@ -124,12 +126,8 @@
       ${list.length?list.map(({j,r})=>responseCard(j,r,true)).join(''):blank(replyGroup?'Нет обработанных откликов':'Новых откликов нет',replyGroup?'Здесь будут решения по кандидатам.':'Когда водитель откликнется, его анкета появится здесь.',action('tab:0','К заявкам','soft'))}`;
   }
   function companyPage(){
-    return `<h1>Компания</h1><section class="panel"><h2>${company}</h2>${info([['Город','Минск'],['Сфера','Грузоперевозки'],['Представитель','Логист'],['Активные заявки',store.jobs.filter(j=>j.status==='open').length]])}${action('tab:0','Мои заявки','soft')}</section>
+    return `<h1>Профиль компании</h1><section class="panel"><h2>${company}</h2>${info([['Город','Минск'],['Сфера','Грузоперевозки'],['Представитель','Логист'],['Активные заявки',store.jobs.filter(j=>j.status==='open').length]])}${action('tab:0','Мои заявки','soft')}</section>
       <section class="panel"><h2>Данные</h2>${stored?'<p class="sub">Изменения хранятся только в этой вкладке.</p>':''}${action('reset','Сбросить изменения','soft')}</section>`;
-  }
-  function profile(){
-    const roles=[['Работодатель',company,icon('building-2')],['Водитель',store.driver.name,photo(store.driver)]];
-    return `<h1>Профиль</h1><div class="panel"><h2>Выбор роли</h2>${roles.map(([role,caption,img],i)=>btn('role:'+i,`${img}<b>${role}<small>${caption}</small></b>${icon(i===Number(driving)?'circle-check':'chevron-right')}`,'choice',`aria-pressed="${i===Number(driving)}"`)).join('')}</div>`;
   }
   // Both roles read the same jobs. Only the current driver's own replies are shown here.
   const own=j=>j.responses.find(r=>r.driverId===store.driver.id);
@@ -193,7 +191,7 @@
   }
   function myProfile(){
     const d=store.driver;
-    return `<h1>Моя анкета</h1><section class="panel"><div class="portrait"><div>${name(d)}<small>${d.city}, стаж ${years(d.years)}</small></div>${photo(d)}</div>
+    return `<h1>Профиль водителя</h1><section class="panel"><div class="portrait"><div>${name(d)}<small>${d.city}, стаж ${years(d.years)}</small></div>${photo(d)}</div>
       ${info([['Город',d.city],['Категории',d.categories.join(', ')],['Стаж',years(d.years)],['Транспорт',d.vehicles.join(', ')],['Направления',d.routes.join(', ')],['Анкета',d.verified?'Проверена':'На проверке']])}
       ${action('city','Изменить город','soft')}${action('schedule','Моё расписание')}</section>`;
   }
@@ -269,11 +267,11 @@
     document.title=driving?'Driver Hub — кабинет водителя':'Driver Hub — кабинет работодателя';
     document.body.classList.toggle('driving',driving);
     $('.head-actions').innerHTML=`<span><b>${driving?store.driver.name:'Работодатель'}</b>${driving?'Водитель':''}</span>${btn('tab:1',icon('bell'),`round ${total?'dot':''}`,`aria-label="${driving?'Ждут подтверждения':'Новых откликов'}: ${total}"`)}`;
-    $('nav').innerHTML=(driving?driverTabs:tabs).map(([n,t],i)=>btn('tab:'+i,`<span class="nav-icon">${icon(n)}${i===1&&total?`<em>${total}</em>`:''}</span>${t}`,'',i===tab?'aria-current="page"':'')).join('');
+    $('nav').innerHTML=tabs.map(([n,t],i)=>btn('tab:'+i,`<span class="nav-icon">${icon(n)}${i===1&&total?`<em>${total}</em>`:''}</span>${t}`,'',i===tab?'aria-current="page"':'')).join('');
     $('#primary').innerHTML=!tab&&!driving?newButton():'';
     page.className=!tab?'search':'standalone';
     if(first){page.classList.add('entrance');first=false}
-    page.innerHTML=(driving?[feed,myReplies,myProfile,profile]:[dashboard,inbox,companyPage,profile])[tab]()+
+    page.innerHTML=tabs[tab][2]()+
       (stored?'':'<p class="notice">Не удалось сохранить изменения. После обновления они исчезнут.</p>');
     if(top){main.scrollTop=0;main.focus({preventScroll:true})}
   }
@@ -373,12 +371,6 @@
   }
   function dispatch(key){
     const [cmd,id,other,value]=key.split(':'),j=job(id);
-    if(cmd==='role'){
-      driving=id==='1';
-      const role=driving?'driver':'employer';
-      history.replaceState(null,'',rolePath?new URL(role+'/',document.baseURI):'#'+role);
-      first=true;tab=group=replyGroup=feedGroup=historyGroup=0;selected=null;calendar=false;dayFilter='';render(true);return;
-    }
     if(driving&&cmd!=='tab'&&cmd!=='close'){driverAction(cmd,id,other);return}
     switch(cmd){
       case 'close':requestClose();break;
@@ -467,7 +459,7 @@
   modal.addEventListener('cancel',e=>{e.preventDefault();requestClose()});
   modal.addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.select()});
   wide.addEventListener('change',()=>render());
-  if(!rolePath)window.addEventListener('hashchange',()=>{if(driving!==(location.hash==='#driver')){if(modal.open)close();dispatch(location.hash==='#driver'?'role:1':'role:0')}});
+  if(!rolePath)window.addEventListener('hashchange',()=>{if(driving!==(location.hash==='#driver'))location.reload()});
   render();
   if(restoreFailed)notify('Не удалось загрузить сохранённые заявки.');
 })();
