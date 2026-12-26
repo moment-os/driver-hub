@@ -1,5 +1,6 @@
 :root{font-family:Manrope,Arial,sans-serif;font-weight:450;font-synthesis:none}
 body{--paper:#fff;--line:#e6ecf5;--surface:#f1f5fb;background:var(--surface)}
+.brand{gap:5px}.brand img{display:block;width:1.9em;height:auto}
 h1{font-weight:700}h2{font-weight:680}h3{font-weight:660}
 button,.time label,.head-actions span,.data dt{font-weight:600}
 .data dd,.option[aria-pressed=true],.choice[aria-pressed=true],.text-button,nav button,input{font-weight:650}
@@ -61,12 +62,12 @@ dialog .list>button{min-height:51px;gap:6px}.row b{font-size:14px}.row i{width:1
 @media(min-width:740px){
   header,#page{max-width:1080px}header{margin-bottom:30px}.title-line .btn{display:flex;width:auto;margin:0;min-width:200px;min-height:48px}
   #primary{display:none}.workspace{grid-template-columns:minmax(310px,.95fr) minmax(0,1.12fr);gap:clamp(16px,3vw,42px);margin-top:22px}
-  .workspace>aside{display:block;position:sticky;top:0}.workspace .filters{margin-top:0}.job[aria-current=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+  .workspace>aside{display:block;position:sticky;top:0}.workspace .filters{margin-top:0}
   .aside-card .response{padding:14px}.workspace .notice{font-size:13px}.head-actions b{font-size:15px}.title-line>div{gap:12px}.job{padding:18px 20px}
 }
 @media(max-width:900px){.filters button{font-size:13px}.filters b{margin-left:3px}.job-top{font-size:12px}.status{font-size:11px;padding:5px 8px}.job-meta{gap:5px 12px}.aside-card{padding:16px}.journey{font-size:22px}.job{padding:16px}}
 @media(max-width:380px){header{margin-bottom:12px}.filters{margin:10px 0 14px}.head-actions b{font-size:12px}.job{padding:14px}.job-meta{font-size:13px}.job-foot{margin-top:11px;padding-top:10px}.job-top{gap:4px}.job-top>span:first-child{gap:4px}.job-top i{display:none}.journey{font-size:21px}.filters button{padding-inline:3px}.editor .chips button{padding-inline:9px}}
-@media(hover:hover){.job:hover,.response:hover,.aside-card .response:hover,dialog .response:hover{background:#f9fbff;box-shadow:inset 0 0 0 2px #b6ccff}.job[aria-current=true]:hover{box-shadow:inset 0 0 0 2px var(--blue)}}
+@media(hover:hover){.job:hover{background:#f9fbff}.response:hover,.aside-card .response:hover,dialog .response:hover{background:#f9fbff;box-shadow:inset 0 0 0 2px #b6ccff}}
 @media(max-width:739px) and (max-height:760px){header{margin-bottom:8px}main{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:10px}.filters{margin:8px 0 12px}.job{padding-block:12px}.job .journey{margin:8px 0 4px}.equipment{margin-top:5px}.job-foot{margin-top:9px;padding-top:8px}.notice{margin-top:10px}#primary:not(:empty){padding-block:7px 10px}}
 @media(min-width:740px) and (max-height:800px){main{padding-top:14px}header{margin-bottom:14px}.workspace{margin-top:15px}.job{padding-block:14px}.job .journey{margin-top:9px}.job-foot{margin-top:11px;padding-top:9px}.aside-card .response{padding:12px 14px}.aside-card .response .preview-title{margin-bottom:7px}.aside-card .response .sub{margin-top:7px}}
 @media(prefers-reduced-motion:no-preference){.entrance .job{animation:appear .55s var(--ease) backwards}.entrance .job:nth-of-type(2){animation-delay:85ms}.entrance .job:nth-of-type(3){animation-delay:170ms}@keyframes appear{from{transform:translateY(10px);opacity:0}}}
@@ -98,7 +99,7 @@ dialog .list>button{min-height:51px;gap:6px}.row b{font-size:14px}.row i{width:1
 .job.secondary .status{background:white;color:#1c675c}
 .job.secondary .status:before{background:currentColor}
 .job.secondary .tear{background:repeating-linear-gradient(90deg,#9ab9e8 0 6px,transparent 6px 11px)}
-.job[aria-current=true]:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--blue);pointer-events:none}
+.job:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
 .driver-job .job-foot{padding-block:14px;text-align:left;color:var(--ink)}.driver-job .job-foot small{margin-top:3px;font-size:12px}.driver-link{color:var(--blue);display:flex;align-items:center;gap:3px;text-align:right;font-size:13px;max-width:45%;overflow-wrap:anywhere}.driver-link i{width:16px}
 .decision{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:14px;border-radius:16px;text-align:left;color:var(--deep);padding:14px 16px;background:white;font-size:17px;font-weight:700}.decision small{margin-top:4px}
 .agenda .date-bar{margin:16px 0 8px}.agenda .round,.agenda .week button:not([aria-pressed=true]){background:var(--surface)}.agenda .week{margin-inline:0}.agenda .week button{border-radius:14px}
